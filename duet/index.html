@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Claude Duet を使い始めるメモ</title>
+<meta name="description" content="Claude Duet の登録のしかた、パソコンの Claude Code とのつなぎ方、最初に頼むひとこと。公式の説明の出どころつき">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f4f6fa; --ink:#0e1525; --ink2:#46506a; --ink3:#7a8399;
+  --hair:rgba(14,21,37,.10); --acc:#2648f0; --acc-soft:rgba(38,72,240,.08);
+  --ng:#d93a3f; --ng-soft:rgba(217,58,63,.08); --ok:#1f9d6b; --ok-soft:rgba(31,157,107,.09);
+  --gray:#c07a0c; --gray-soft:rgba(192,122,12,.10);
+  --r:12px; --shadow:0 1px 2px rgba(14,21,37,.04),0 8px 24px rgba(14,21,37,.06);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans JP","Hiragino Sans",system-ui,sans-serif;font-size:16px;line-height:1.85;letter-spacing:.01em}
+a{color:var(--acc)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+button{font:inherit}
+img{max-width:100%;height:auto;display:block}
+
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--hair)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:52px}
+.brand{font-weight:700;font-size:14px;white-space:nowrap}
+.prog{flex:1;height:4px;background:var(--hair);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s var(--ease)}
+.cnt{font:500 12px "IBM Plex Mono",monospace;color:var(--ink3);white-space:nowrap}
+
+.hero{padding:40px 0 20px}
+.kicker{font-size:13px;color:var(--acc);font-weight:600}
+h1{font-size:clamp(26px,6.4vw,38px);line-height:1.35;margin:10px 0 14px;font-weight:700}
+.lead{color:var(--ink2);margin:0 0 18px}
+.toc{border-top:1px solid var(--hair);margin:20px 0 0;padding:0;list-style:none}
+.toc a{display:flex;gap:12px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none}
+.toc a span{color:var(--ink3);font-size:13px;min-width:26px;font-family:"IBM Plex Mono",monospace}
+
+section{padding:44px 0 8px;scroll-margin-top:60px}
+.num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--acc)}
+h2{font-size:clamp(21px,5vw,26px);line-height:1.45;margin:6px 0 12px}
+h3{font-size:17px;line-height:1.5;margin:22px 0 6px}
+p{margin:0 0 14px}
+.note{font-size:13px;color:var(--ink3)}
+.src{font-size:12.5px;color:var(--ink3);margin:12px 0 0;padding-top:10px;border-top:1px solid var(--hair);line-height:1.7}
+.src a{color:var(--ink2)}
+
+/* 頭と手足 */
+.duo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:6px 0 14px}
+.duo .box{background:var(--bg2);border-radius:var(--r);padding:14px}
+.duo .box small{display:block;font-size:12px;font-weight:700;color:var(--acc)}
+.duo .box b{display:block;font-size:17px}
+.duo .box span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:2px}
+.duo .ar{align-self:center;color:var(--ink3);font-size:20px}
+
+/* 手順（チェックできる） */
+.steps{list-style:none;margin:0;padding:0}
+.steps li{border-bottom:1px solid var(--hair)}
+.steps li:first-child{border-top:1px solid var(--hair)}
+.steps label{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 0;cursor:pointer;align-items:start}
+.steps input{position:absolute;opacity:0;pointer-events:none}
+.steps .ck{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--ink3);margin-top:3px;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.steps .ck::after{content:"";width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translateY(-1px);opacity:0}
+.steps input:checked ~ .ck{background:var(--ok);border-color:var(--ok)}
+.steps input:checked ~ .ck::after{opacity:1}
+.steps input:focus-visible ~ .ck{outline:2px solid var(--acc);outline-offset:2px}
+.steps b{display:block}
+.steps span.t{display:block;color:var(--ink2);font-size:14.5px}
+.steps code,.where code,p code{font:500 13.5px "IBM Plex Mono",monospace;background:var(--bg2);border-radius:6px;padding:1px 6px}
+
+.shot{margin:14px 0 6px;border:1px solid var(--hair);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:var(--bg2)}
+.shot.dark{background:#1f1f1e;max-width:300px}
+.shot.half{max-width:380px}
+.cap{font-size:12.5px;color:var(--ink3);margin:0 0 14px}
+
+/* タブ */
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 12px;padding:2px 16px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;appearance:none;border:1px solid var(--hair);background:var(--bg);color:var(--ink2);font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.svc{display:none;background:var(--bg2);border-radius:var(--r);padding:18px}
+.svc.on{display:block;animation:fade .3s var(--ease)}
+.svc p:last-child{margin-bottom:0}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 頼む文 */
+.field2{display:grid;gap:8px;margin:6px 0 14px}
+.field2 input{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--hair);border-radius:12px}
+.field2 input:focus{outline:none;border-color:var(--acc)}
+.prompt{background:var(--bg2);border:1px solid var(--hair);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.prompt .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.prompt .pt{font-size:13px;font-weight:600;color:var(--ink2)}
+.prompt pre{margin:0;font-family:"IBM Plex Sans JP",monospace;font-size:14.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.copy{appearance:none;border:0;background:var(--acc);color:#fff;font-size:14px;font-weight:600;padding:8px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:transform .12s var(--ease),background .2s}
+.copy:active{transform:scale(.96)}
+.copy.done{background:var(--ok)}
+
+.stop{margin:14px 0;padding:12px 14px;border-radius:10px;background:var(--ng-soft);font-size:14.5px}
+.stop b{color:var(--ng)}
+.keep{background:var(--acc-soft);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.keep small{display:block;font-weight:600;font-size:12px;color:var(--acc)}
+
+/* 困ったとき */
+details{border-bottom:1px solid var(--hair)}
+details:first-of-type{border-top:1px solid var(--hair)}
+summary{cursor:pointer;padding:14px 26px 14px 2px;font-weight:600;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:12px;font:500 18px "IBM Plex Mono",monospace;color:var(--ink3)}
+details[open] summary::after{content:"−"}
+details p{color:var(--ink2);font-size:15px;margin:0 0 14px}
+
+.pickline{display:grid;gap:10px;margin:6px 0 10px}
+.lbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;background:#06c755;color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 6px 16px rgba(6,199,85,.22);transition:transform .12s var(--ease)}
+.lbtn:active{transform:scale(.98)}
+.lbtn b{font-size:18px;min-width:5.2em}
+.lbtn span{font-size:13px;line-height:1.5;text-align:right}
+footer{padding:40px 0 60px;color:var(--ink3);font-size:13px}
+footer p{margin:0 0 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.duo{grid-template-columns:1fr}.duo .ar{justify-self:center;transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span class="brand">Claude Duet を使い始める</span><div class="prog"><i id="prog"></i></div><span class="cnt" id="cnt">0/9</span></div></div>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">招待を待つあいだに読むメモ</div>
+  <h1>Claude Duet を<br>使い始める3つ</h1>
+  <p class="lead">登録のしかた、パソコンの Claude Code とのつなぎ方、最初に頼むひとこと。この順で進めると、招待が届いた日に動かせます。手順は押すとチェックが付きます。</p>
+  <ul class="toc">
+    <li><a href="#what"><span>00</span>Duet はどんな AI か</a></li>
+    <li><a href="#join"><span>01</span>登録のしかた（順番待ち）</a></li>
+    <li><a href="#code"><span>02</span>Claude Code とのつなぎ方</a></li>
+    <li><a href="#ask"><span>03</span>最初に頼むひとこと</a></li>
+    <li><a href="#care"><span>04</span>気をつけること・うまくいかない時</a></li>
+    <li><a href="#line"><span>05</span>つまずいた所を送る</a></li>
+  </ul>
+</header>
+
+<section id="what">
+  <div class="num">00</div>
+  <h2>Duet はどんな AI か</h2>
+  <p>いつもの Claude は、聞いたことに答えます。Duet は、頼んだことを代わりに進めて、要る時にこちらへ知らせてきます。メールとカレンダーをつないでおくと、会議の準備や返信の下書きを先に進めます。送信や支払いの前は、中身を見せて止まり、こちらの OK を待ちます。</p>
+  <div class="shot half"><img src="img/clock.jpg" alt="Duet のアプリの画面。時計の上に「14:00 の会議を準備済み」と出ている" width="780" height="732" loading="lazy"></div>
+  <p class="cap">Duet のアプリの最初の画面から（2026年11月26日に収録）</p>
+  <p>パソコンに Claude Code を入れている人は、もう1つできます。スマホの Duet に頼むと、Duet がパソコンの Claude Code に伝えて、作業はパソコンの中で進みます。</p>
+  <div class="duo">
+    <div class="box"><small>頭</small><b>Claude Duet</b><span>スマホで頼まれたことを受けて、やり方を考える</span></div>
+    <div class="ar">→</div>
+    <div class="box"><small>手足</small><b>Claude Code</b><span>パソコンの中で、ファイルを作る・直す</span></div>
+  </div>
+  <p class="src">出どころ：<a href="https://claude.com/product/claude-duet">Claude Duet の製品ページ</a>／<a href="https://claude.com/blog/claude-duet">発表の記事</a>（どちらも Anthropic・2026年11月27日に確認）。「頭と手足」のたとえは、<a href="https://note.com/mbbs/n/na5f87517b894">佐藤源彦さんの実演の記事</a>から。</p>
+</section>
+
+<section id="join">
+  <div class="num">01</div>
+  <h2>登録のしかた（順番待ち）</h2>
+  <p>いまは試験的な公開で、順番待ちです。対象は Claude の有料プラン（Pro・Max・Ultra）。日本も対象に入っています。Team と Enterprise は、まだ対象に入っていません。</p>
+  <ol class="steps">
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>製品ページを開く</b><span class="t"><a href="https://claude.com/product/claude-duet">claude.com/product/claude-duet</a></span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>順番待ちのボタンを押す</b><span class="t">英語の画面では「Join the waitlist」、日本語の画面では「ウェイトリストに登録する」。Claude の有料プランのアカウントで進めます</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>招待を待つ</b><span class="t">招待は順番に届きます。いつ届くかの日付は、公式には出ていません</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>届いたら、開く場所は2つ</b><span class="t">スマホは専用のアプリ「Claude Duet」（iPhone・Android）。パソコンは claude.ai を開くと、左の一覧に「Claude Duet」が増えています</span></span></label></li>
+  </ol>
+  <div class="shot dark"><img src="img/sidebar.png" alt="claude.ai の左の一覧。Design の下に「Claude Duet プレビュー」が出ている" width="562" height="684" loading="lazy"></div>
+  <p class="cap">claude.ai の左の一覧（招待が届いたあと）。下から2つ目が Duet</p>
+  <h3>最初の設定で出る画面</h3>
+  <p>初めて開くと、説明の画面が6枚続きます。途中で「どのアプリをつなぐか」を聞かれます。最初は、メールとカレンダーの2つで足ります。あとから足せます。</p>
+  <div class="shot half"><img src="img/apps.jpg" alt="Duet のアプリの画面「アプリが接続されました」。Gmail・Slack・カレンダー・ドライブが接続済み" width="840" height="738" loading="lazy"></div>
+  <p class="cap">つないだアプリは「接続済み」と出ます</p>
+  <p class="src">出どころ：<a href="https://claude.com/product/claude-duet">製品ページ</a>（対象のプランと国・アプリの種類）／<a href="https://support.claude.com/en/articles/17631495-get-started-with-claude-duet">公式ヘルプ「Get started with Claude Duet」</a>（2026年11月27日に確認）。画面の言葉は、変わることがあります。</p>
+</section>
+
+<section id="code">
+  <div class="num">02</div>
+  <h2>Claude Code とのつなぎ方</h2>
+  <p>使うのは、Claude Code の「リモートコントロール」です。パソコンで開いている Claude Code の会話に、外からつなぐ機能です。作業とファイルは、パソコンの中に残ります。</p>
+  <div class="shot"><img src="img/renkei.jpg" alt="Duet のアプリの画面「Claude での作業と連動します」。Claude Duet は、プロジェクト、チャット、Claude Code のセッション、メモリ、Skills と連携します" width="840" height="478" loading="lazy"></div>
+  <p class="cap">Duet のアプリの最初の設定の画面。「Claude Code のセッション…と連携します」とあります</p>
+  <div class="stop"><b>先に知っておくこと</b>　Duet から Claude Code を動かす手順は、公式のページにまだ説明がありません（2026年11月27日の時点）。下の 3〜5 は、アプリの中の説明と、先に試した人の実演をもとにしています。画面や名前は変わることがあります。</div>
+  <ol class="steps">
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>パソコンで Claude Code を開き、Duet 用の会話を1つ作る</b><span class="t">名前を「Duet用」のように、見て分かる名前にしておくと、あとで「どこに届いたか」を確かめられます</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>その会話で、リモートコントロールをオンにする</b><span class="t">やり方は、下の「オンにする方法」から選びます</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>Duet に、使う場所を伝える</b><span class="t">「パソコンの『Duet用』の会話を使って」と書きます（03 の2つ目の文）</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>小さい頼みで、届くかを確かめる</b><span class="t">いきなり長い作業を頼まず、ファイルを1つ作る程度から（03 の3つ目の文）</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ck"></span><span><b>パソコンの画面で、届いた指示を見る</b><span class="t">「Duet用」の会話に、Duet が書いた指示が入っていれば、つながっています</span></span></label></li>
+  </ol>
+  <h3>オンにする方法</h3>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="t1">デスクトップアプリ</button>
+    <button role="tab" aria-selected="false" data-t="t2">ターミナル</button>
+  </div>
+  <div class="svc on" id="t1">
+    <p>会話を開いて、リモートコントロールのスイッチをオンにします。新しい会話を毎回つなぐなら、設定の「Connect new sessions to Remote Control」をオンにします。</p>
+  </div>
+  <div class="svc" id="t2">
+    <p>Claude Code の入力欄で <code>/remote-control</code>（短く <code>/rc</code>）と打ちます。最初からつないで始めるなら <code>claude --remote-control</code>。</p>
+  </div>
+  <div class="keep"><small>パソコンは、つけたままに</small>手を動かすのはパソコンです。電源を入れたまま、Claude Code も開いたままにしておきます。スリープや通信が切れた時は、戻ると自動でつなぎ直します。Claude Code を閉じると、そこで止まります。</div>
+  <p class="src">出どころ：<a href="https://code.claude.com/docs/en/remote-control">Claude Code 公式ドキュメント「Remote Control」</a>（オンにする方法・パソコンをつけたままにする条件。対象は Pro・Max・Ultra・Team・Enterprise。2026年11月27日に確認）／実演：<a href="https://note.com/mbbs/n/na5f87517b894">佐藤源彦さんの記事</a>（会話に名前を付ける・Duet に使う場所を伝える）</p>
+</section>
+
+<section id="ask">
+  <div class="num">03</div>
+  <h2>最初に頼むひとこと</h2>
+  <p>公式の説明と、先に使っている人の報告をもとに作った、最初の一歩の文です。小さく頼んで、返ってきた物を見てから、次を頼みます。名前を入れると、下の文に入ります。</p>
+  <div class="field2">
+    <input id="ses" placeholder="Claude Code の会話の名前（例：Duet用）" maxlength="24">
+    <input id="crs" placeholder="講座や商品の名前（例：手帳の使い方講座）" maxlength="30">
+  </div>
+  <div class="prompt"><div class="ph"><span class="pt">① メールとカレンダーをつないだら</span><button class="copy" data-p="p1">コピー</button></div><pre id="p1"></pre></div>
+  <div class="prompt"><div class="ph"><span class="pt">② Claude Code の場所を伝える</span><button class="copy" data-p="p2">コピー</button></div><pre id="p2"></pre></div>
+  <div class="prompt"><div class="ph"><span class="pt">③ 届くかを小さく確かめる</span><button class="copy" data-p="p3">コピー</button></div><pre id="p3"></pre></div>
+  <div class="prompt"><div class="ph"><span class="pt">④ 講座の資料の下書きを頼む</span><button class="copy" data-p="p4">コピー</button></div><pre id="p4"></pre></div>
+  <p class="note">Duet が、パソコンを使わずに自分で進めようとすることがあります。その時は「パソコンの会話で作って」と、場所を言い直します。</p>
+</section>
+
+<section id="care">
+  <div class="num">04</div>
+  <h2>気をつけること・うまくいかない時</h2>
+  <details><summary>使える量は、Claude と同じ枠から減ります</summary><p>Duet の分は、いまのプランの使える量に含まれます（5時間ごとの枠と、週の枠）。朝のまとめのように、裏で進めた作業も数えます。Claude Code まで動かすと、その分も減ります。大きい作業は区切って頼み、1つ終わるごとに残りを見ます。</p></details>
+  <details><summary>勝手にメールを送られないか</summary><p>メッセージの送信・支払い・署名・削除の前は、これからやる中身を見せて、こちらの承認を待つ作りです。下書きまで進めておいて、送るかどうかは自分で決められます。</p></details>
+  <details><summary>招待が届かない</summary><p>順番待ちです。いつ届くかの日付は、公式には出ていません。対象は Pro・Max・Ultra で、Team と Enterprise はまだ入っていません。</p></details>
+  <details><summary>Duet に頼んでも、パソコンで何も起きない</summary><p>上から順に見ます。パソコンの電源が入っているか。Claude Code の会話が開いたままか。その会話でリモートコントロールがオンか。Duet に、会話の名前を伝えたか。それでも動かない時は、まだ自分のアカウントにこの機能が来ていないことがあります。</p></details>
+  <details><summary>まだ試験的な公開です</summary><p>画面の言葉・できること・対象のプランは、これから変わります。この資料は 2026年11月27日の時点の内容です。</p></details>
+  <p class="src">出どころ：<a href="https://support.claude.com/en/articles/17631495-get-started-with-claude-duet">公式ヘルプ</a>（使える量）／<a href="https://claude.com/blog/claude-duet">発表の記事</a>（送る前の承認）／<a href="https://claude.com/product/claude-duet">製品ページ</a>（対象のプラン）。2026年11月27日に確認。</p>
+</section>
+
+<section id="line">
+  <div class="num">05</div>
+  <h2>つまずいた所を送る</h2>
+  <p>やってみて止まった所を LINE で送ってもらえたら、いチが一言返します。画面の写真があると早いです。</p>
+  <div class="pickline"><a class="lbtn" href="https://line.me/R/oaMessage/%40944nuhzz/?Duet%E3%81%AE%E7%9B%B8%E8%AB%87%EF%BC%9A"><b>LINEで送る</b><span>「Duetの相談：」と入った状態で開きます</span></a></div>
+  <p class="note">スマホの LINE で開きます（パソコン版の LINE では開きません）。</p>
+</section>
+<footer><p>この資料は、公式のページと、いチの手元の画面をもとに作りました。新しい機能なので、動きが変わったら直します。</p><p>ichi AI ／ いチ</p></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var KEY='duet_steps_v1';
+  var boxes=[].slice.call(document.querySelectorAll('.steps input'));
+  var prog=document.getElementById('prog'),cnt=document.getElementById('cnt');
+  var saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+  function paint(){var n=boxes.filter(function(b){return b.checked}).length;prog.style.width=(n/boxes.length*100)+'%';cnt.textContent=n+'/'+boxes.length}
+  boxes.forEach(function(b,i){b.checked=!!saved[i];b.addEventListener('change',function(){try{localStorage.setItem(KEY,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(e){}paint()})});
+  paint();
+
+  [].slice.call(document.querySelectorAll('.tabs button')).forEach(function(bt){bt.addEventListener('click',function(){
+    [].slice.call(bt.parentNode.children).forEach(function(x){x.setAttribute('aria-selected',x===bt?'true':'false')});
+    ['t1','t2'].forEach(function(id){document.getElementById(id).classList.toggle('on',id===bt.getAttribute('data-t'))});
+  })});
+
+  var ses=document.getElementById('ses'),crs=document.getElementById('crs');
+  function fill(){
+    var s=(ses.value||'Duet用').trim(),c=(crs.value||'（講座や商品の名前）').trim();
+    document.getElementById('p1').textContent='毎朝8時に、今日の予定と、まだ返していないメールをまとめて教えてください。\n返信は下書きまで。送信はしないでください。';
+    document.getElementById('p2').textContent='パソコンの Claude Code に「'+s+'」という名前の会話があります。\nパソコンでの作業は、この会話を使ってください。\n見つからない時は、進めずに私に聞いてください。';
+    document.getElementById('p3').textContent='パソコンの「'+s+'」の会話で、デスクトップに duet-test.txt というファイルを作って、今日の日付を1行書いてください。\n終わったら、作った場所を教えてください。';
+    document.getElementById('p4').textContent='「'+c+'」の第1回の内容を、スライド5枚の下書きにしてください。\nパソコンの「'+s+'」の会話で作って、保存した場所を教えてください。\n1枚ずつの見出しを先に見せて、私が OK と言ってから中身を書いてください。';
+  }
+  ses.addEventListener('input',fill);crs.addEventListener('input',fill);fill();
+
+  var toast=document.getElementById('toast'),tm;
+  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('on')},1600)}
+  function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+  [].slice.call(document.querySelectorAll('.copy')).forEach(function(b){b.addEventListener('click',function(){
+    var t=document.getElementById(b.getAttribute('data-p')).textContent;
+    var done=function(){b.textContent='コピーしました';b.classList.add('done');say('コピーしました。Duet に貼ってください');setTimeout(function(){b.textContent='コピー';b.classList.remove('done')},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb(t);done()})}else{fb(t);done()}
+  })});
+})();
+</script>
+</body>
+</html>
